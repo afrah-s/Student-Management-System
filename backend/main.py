@@ -1,4 +1,6 @@
 
+import os
+
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
@@ -23,15 +25,28 @@ app = FastAPI(
 )
 
 
+# Local and deployed frontend URLs
+allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5174"
+]
+
+frontend_url = os.getenv("FRONTEND_URL", "")
+
+if frontend_url:
+    allowed_origins.extend(
+        url.strip()
+        for url in frontend_url.split(",")
+        if url.strip()
+    )
+
+
 # Allow React frontend to communicate with backend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:5174",
-        "http://127.0.0.1:5174"
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -67,7 +82,6 @@ def add_student(
     student: schemas.StudentCreate,
     db: Session = Depends(get_db)
 ):
-
     new_student = models.Student(**student.model_dump())
 
     try:
@@ -91,7 +105,6 @@ def add_student(
     response_model=list[schemas.StudentResponse]
 )
 def get_students(db: Session = Depends(get_db)):
-
     students = (
         db.query(models.Student)
         .order_by(models.Student.id.asc())
@@ -110,7 +123,6 @@ def get_student(
     student_id: int,
     db: Session = Depends(get_db)
 ):
-
     student = db.query(models.Student).filter(
         models.Student.id == student_id
     ).first()
@@ -134,7 +146,6 @@ def update_student(
     updated_data: schemas.StudentUpdate,
     db: Session = Depends(get_db)
 ):
-
     student = db.query(models.Student).filter(
         models.Student.id == student_id
     ).first()
@@ -170,7 +181,6 @@ def delete_student(
     student_id: int,
     db: Session = Depends(get_db)
 ):
-
     student = db.query(models.Student).filter(
         models.Student.id == student_id
     ).first()
