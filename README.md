@@ -1,3 +1,7 @@
+## Live Demo
+
+[Open StudentHub](https://studenthub-frontend-gi71.onrender.com)
+
 # StudentHub – Student Management System
 
 StudentHub is a full-stack student management application designed to simplify student record management through a clean, user-friendly dashboard.
